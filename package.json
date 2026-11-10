@@ -8,7 +8,10 @@
     "build": "tsc -p tsconfig.json",
     "start": "node dist/server.js",
     "typecheck": "tsc --noEmit",
-    "seed:portafolio": "tsx src/scripts/seed-portafolio.ts"
+    "seed:portafolio": "tsx src/scripts/seed-portafolio.ts",
+    "seed:blog": "tsx src/scripts/seed-blog.ts",
+    "migrar:contacto": "tsx src/scripts/migrar-contacto.ts",
+    "migrar:proyectos": "tsx src/scripts/migrar-proyectos.ts"
   },
   "engines": {
     "node": ">=20"

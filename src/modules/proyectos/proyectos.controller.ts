@@ -48,3 +48,9 @@ export const eliminar: RequestHandler = async (req, res) => {
   await proyectosService.eliminar(id);
   res.json({ ok: true, data: { id } });
 };
+
+export const eliminarImagen: RequestHandler = async (req, res) => {
+  const { id } = idParamSchema.parse(req.params);
+  const data = await proyectosService.eliminarImagen(id, req.body.url);
+  res.json({ ok: true, data });
+};

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { ESTADOS_PROYECTO, TIENDAS, TIPOS_PROYECTO } from "./proyectos.model.js";
+import { ESTADOS_PROYECTO, TIPOS_PROYECTO } from "./proyectos.model.js";
 import {
   booleanoQuery,
   conAlMenosUnCampo,
@@ -9,7 +9,6 @@ import {
   paginacionSchema,
   slugSchema,
   texto,
-  textoOpcional,
   urlHttps,
 } from "../../utils/validaciones.js";
 
@@ -17,24 +16,7 @@ const opciones = (valores: readonly string[]) => ({ message: `Valor inválido. O
 
 const imagen = z.object({ url: urlHttps.nullable().default(null), alt: texto(200) });
 const documento = z.object({ url: urlHttps.nullable().default(null), titulo: texto(120) });
-
-/** Los enlaces se guardan completos: lo que no se manda vuelve a su valor por defecto */
-const enlaces = z.object({
-  demo: urlHttps.nullable().default(null),
-  demoPorSolicitud: z.boolean({ error: "demoPorSolicitud tiene que ser true o false" }).default(false),
-  repositorios: z
-    .array(z.object({ nombre: texto(60), url: urlHttps }))
-    .max(10, "Máximo 10 repositorios")
-    .default([]),
-  tiendas: z
-    .array(z.object({ tienda: z.enum(TIENDAS, opciones(TIENDAS)), app: texto(60), url: urlHttps.nullable().default(null) }))
-    .max(10, "Máximo 10 tiendas")
-    .default([]),
-  apkDemo: z
-    .object({ url: urlHttps.nullable().default(null), nota: textoOpcional(500).default("") })
-    .nullable()
-    .default(null),
-});
+const repositorio = z.object({ nombre: texto(60), url: urlHttps });
 
 const campos = {
   titulo: texto(80),
@@ -45,8 +27,8 @@ const campos = {
   resumen: texto(160),
   descripcion: texto(5000),
   tecnologias: listaTextos(60, 60),
-  enlaces,
-  portada: imagen.nullable(),
+  repositorios: z.array(repositorio).max(10, "Máximo 10 repositorios"),
+  // La primera imagen es la portada
   galeria: z.array(imagen).max(20, "Máximo 20 imágenes en la galería"),
   documentos: z.array(documento).max(10, "Máximo 10 documentos"),
   destacado: z.boolean({ error: "destacado tiene que ser true o false" }),
@@ -58,8 +40,7 @@ const campos = {
 export const crearProyectoSchema = z.object(campos).partial({
   slug: true,
   tecnologias: true,
-  enlaces: true,
-  portada: true,
+  repositorios: true,
   galeria: true,
   documentos: true,
   destacado: true,
@@ -79,12 +60,16 @@ export const reordenarSchema = z.object({
     .refine((ids) => new Set(ids).size === ids.length, "Hay ids repetidos"),
 });
 
-export const listarPublicosQuerySchema = paginacionSchema(50).extend({ destacado: booleanoQuery.optional() });
+/** DELETE /:id/galeria: la URL de la foto a eliminar, tal cual está en la galería */
+export const eliminarImagenSchema = z.object({ url: urlHttps });
+
+export const listarPublicosQuerySchema =paginacionSchema(50).extend({ destacado: booleanoQuery.optional() });
 export const listarAdminQuerySchema = paginacionSchema(50).extend({
   estado: z.enum(ESTADOS_PROYECTO, opciones(ESTADOS_PROYECTO)).optional(),
 });
 
 export type CrearProyectoInput = z.infer<typeof crearProyectoSchema>;
 export type ActualizarProyectoInput = z.infer<typeof actualizarProyectoSchema>;
-export type ListarPublicosQuery = z.infer<typeof listarPublicosQuerySchema>;
+export type EliminarImagenInput = z.infer<typeof eliminarImagenSchema>;
+export type ListarPublicosQuery =z.infer<typeof listarPublicosQuerySchema>;
 export type ListarAdminQuery = z.infer<typeof listarAdminQuerySchema>;

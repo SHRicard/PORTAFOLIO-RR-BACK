@@ -38,11 +38,6 @@ const envSchema = z.object({
     .trim()
     .regex(/^[a-z0-9-]+(\/[a-z0-9-]+)*$/, "CLOUDINARY_CARPETA: solo minúsculas, números, guiones y /")
     .default("portafolio"),
-  // Amazon S3 (subida de APK). Si faltan, subir o borrar un APK responde 503. Lo demás sigue funcionando
-  AWS_S3_BUCKET: z.string().trim().optional(),
-  AWS_S3_REGION: z.string().trim().optional(),
-  AWS_ACCESS_KEY_ID: z.string().trim().optional(),
-  AWS_SECRET_ACCESS_KEY: z.string().trim().optional(),
 });
 
 const parsed = envSchema.safeParse(process.env);

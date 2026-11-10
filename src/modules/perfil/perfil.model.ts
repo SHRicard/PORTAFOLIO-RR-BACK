@@ -20,6 +20,32 @@ export const CLAVE_PERFIL = "principal";
 const sinId = { _id: false } as const;
 
 const texto = { type: String, required: true, trim: true } as const;
+const textoOpcional = { type: String, trim: true, default: "" } as const;
+
+/**
+ * Todo lo que el público usa para escribir o seguir al dueño del portafolio.
+ * Lo opcional vacío ("", [] o null) el front no lo muestra.
+ */
+const contactoSchema = new Schema(
+  {
+    correo: { type: String, required: true, lowercase: true, trim: true },
+    telefono: {
+      type: new Schema({ numero: texto, whatsapp: { type: Boolean, default: false } }, sinId),
+      default: null,
+    },
+    redes: {
+      type: [new Schema({ tipo: { type: String, enum: REDES, required: true }, url: texto }, sinId)],
+      default: [],
+    },
+    mensaje: textoOpcional,
+    abiertoA: { type: [{ type: String, trim: true }], default: [] },
+    tiempoRespuesta: textoOpcional,
+    horario: textoOpcional,
+    // Link para agendar una llamada (Calendly, Cal.com...). null = no hay
+    agenda: { type: String, default: null },
+  },
+  sinId,
+);
 
 /**
  * Perfil público del portafolio (documento único).
@@ -42,11 +68,7 @@ const perfilSchema = new Schema(
     },
     bioCorta: texto,
     bioLarga: texto,
-    correoContacto: { type: String, required: true, lowercase: true, trim: true },
-    redes: {
-      type: [new Schema({ tipo: { type: String, enum: REDES, required: true }, url: texto }, sinId)],
-      default: [],
-    },
+    contacto: { type: contactoSchema, required: true },
     habilidades: {
       type: [new Schema({ nombre: texto, categoria: { type: String, enum: CATEGORIAS_HABILIDAD, required: true } }, sinId)],
       default: [],
@@ -67,6 +89,8 @@ const perfilSchema = new Schema(
     // url null = la imagen o el PDF todavía no se subió (el público no lo ve)
     foto: { type: new Schema({ url: { type: String, default: null }, alt: texto }, sinId), default: null },
     cv: { type: new Schema({ url: { type: String, default: null } }, sinId), default: null },
+    // Diseño de la web pública: la id (carpeta) de una vista del front, ej. "rr-dev". null = la que el front tenga por defecto
+    vista: { type: String, trim: true, default: null },
   },
   {
     timestamps: true,

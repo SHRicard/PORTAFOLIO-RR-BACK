@@ -3,7 +3,6 @@ import { Schema, model, type InferSchemaType } from "mongoose";
 export const TIPOS_PROYECTO = ["personal", "freelance", "empresa"] as const;
 // borrador: sin terminar · publicado: lo ve todo el mundo · privado: terminado pero oculto
 export const ESTADOS_PROYECTO = ["borrador", "publicado", "privado"] as const;
-export const TIENDAS = ["playStore", "appStore"] as const;
 
 const sinId = { _id: false } as const;
 const texto = { type: String, required: true, trim: true } as const;
@@ -12,23 +11,7 @@ const urlPendiente = { type: String, default: null } as const;
 
 const imagenSchema = new Schema({ url: urlPendiente, alt: texto }, sinId);
 const documentoSchema = new Schema({ url: urlPendiente, titulo: texto }, sinId);
-
-const enlacesSchema = new Schema(
-  {
-    demo: urlPendiente,
-    demoPorSolicitud: { type: Boolean, default: false }, // botón "Pedí una demo por Meet"
-    repositorios: { type: [new Schema({ nombre: texto, url: texto }, sinId)], default: [] },
-    tiendas: {
-      type: [new Schema({ tienda: { type: String, enum: TIENDAS, required: true }, app: texto, url: urlPendiente }, sinId)],
-      default: [],
-    },
-    apkDemo: {
-      type: new Schema({ url: urlPendiente, nota: { type: String, trim: true, default: "" } }, sinId),
-      default: null,
-    },
-  },
-  sinId,
-);
+const repositorioSchema = new Schema({ nombre: texto, url: texto }, sinId);
 
 /**
  * Proyecto del portafolio.
@@ -44,8 +27,9 @@ const proyectoSchema = new Schema(
     resumen: texto,
     descripcion: texto,
     tecnologias: { type: [String], default: [] },
-    enlaces: { type: enlacesSchema, default: () => ({}) },
-    portada: { type: imagenSchema, default: null },
+    // Links a GitHub u otros (código, releases con el APK...)
+    repositorios: { type: [repositorioSchema], default: [] },
+    // La primera imagen es la portada
     galeria: { type: [imagenSchema], default: [] },
     documentos: { type: [documentoSchema], default: [] },
     destacado: { type: Boolean, default: false },

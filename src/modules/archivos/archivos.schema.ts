@@ -4,10 +4,9 @@ import { paginacionSchema, texto, urlHttps } from "../../utils/validaciones.js";
 
 const tipo = z.enum(TIPOS_ARCHIVO, { message: `Valor inválido. Opciones: ${TIPOS_ARCHIVO.join(", ")}` });
 
-/** POST /firma: qué se va a subir y en qué subcarpeta (opcional). `nombre` solo se usa en los APK */
+/** POST /firma: qué se va a subir y en qué subcarpeta (opcional) */
 export const firmarSubidaSchema = z.object({
   tipo,
-  nombre: z.string().trim().max(200, "Máximo 200 caracteres").optional(),
   carpeta: z
     .string()
     .trim()

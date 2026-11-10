@@ -11,11 +11,12 @@ Este repositorio es la **lógica**: la API que guarda el contenido y se lo entre
 | Sobre mí | Nombre, rol, bio, ubicación, disponibilidad, foto y CV | Perfil |
 | Habilidades e idiomas | Habilidades por categoría (front, back, mobile, base de datos, diseño, herramientas) e idiomas con su nivel | Perfil |
 | Pasatiempos y datos curiosos | Lo que hago en mi tiempo libre y datos personales o profesionales sobre mí | Perfil (`datosCuriosos`) |
-| Proyectos | Rol, tecnologías, enlaces, galería y documentos de cada proyecto, con destacados y orden propio | Proyectos |
+| Proyectos | Rol, tecnologías, repositorios, galería (la primera imagen es la portada) y documentos de cada proyecto, con destacados y orden propio | Proyectos |
 | Experiencia | Mis trabajos, del más reciente al más viejo | Experiencia |
 | Estudios | Mi formación, del más reciente al más viejo | Estudios |
 | Blog | Publicaciones con fotos y archivos adjuntos | Blog |
-| Contacto y redes | Correo de contacto y enlaces a GitHub, LinkedIn y otras redes | Perfil |
+| Contacto | Correo, teléfono/WhatsApp, redes (GitHub, LinkedIn y las que sume), mensaje, temas a los que estoy abierto, tiempo de respuesta, horario y link para agendar | Perfil (`contacto`) |
+| Diseño | Qué vista ven todos los visitantes (por ejemplo «mi.universo», «mi.casa» o «mi.vida»): los datos son los mismos, cambia cómo se muestran | Perfil (`vista`, con la id de la vista) |
 
 ## Cómo funciona
 
@@ -23,8 +24,8 @@ Hay un solo contenido y dos formas de usarlo:
 
 | Quién | Qué hace | Acceso |
 |---|---|---|
-| Visitantes | Ven el portafolio. Puede tener varios diseños (mini-portafolios) que leen los mismos datos | Público, solo lectura |
-| Yo | Cargo y edito todo desde un panel de administración: contenido, imágenes, PDF, APK y orden de los proyectos | Token de la cuenta de `ADMIN_CORREO` |
+| Visitantes | Ven el portafolio con el diseño que elegí (`vista` del perfil). Todos los diseños leen los mismos datos | Público, solo lectura |
+| Yo | Cargo y edito todo desde un panel de administración: contenido, imágenes, PDF, links de APK, orden de los proyectos y el diseño que se muestra | Token de la cuenta de `ADMIN_CORREO` |
 
 Lo que no está publicado, como borradores, elementos ocultos o archivos pendientes, no llega a la vista pública.
 
@@ -40,11 +41,10 @@ Lo que no está publicado, como borradores, elementos ocultos o archivos pendien
 | Zod 4 | Validación de lo que entra por la API y de las variables de entorno |
 | JSON Web Tokens y bcryptjs | Sesión y contraseñas |
 | helmet, cors y express-rate-limit | Cabeceras de seguridad, orígenes permitidos y límite de intentos |
-| Cloudinary | Imágenes y PDF |
-| Amazon S3 | APK de los proyectos |
+| Cloudinary | Imágenes y PDF (hasta 10 MB) |
 | dotenv y tsx | Variables de entorno y desarrollo con recarga |
 
-Cloudinary y S3 se usan sin SDK: el backend firma las subidas con `node:crypto` y el panel sube directo a cada servicio.
+Cloudinary se usa sin SDK: el backend firma las subidas con `node:crypto` y el panel sube directo. Los APK y los PDF de más de 10 MB se alojan afuera (por ejemplo en GitHub) y se guarda su link.
 
 ### Frontend (en desarrollo)
 
@@ -65,7 +65,7 @@ Requisitos: Node.js 20 o superior y una base MongoDB, local o en Atlas.
 
 ```bash
 npm install
-cp .env.example .env      # completar MONGODB_URI, JWT_SECRET y ADMIN_CORREO (Cloudinary y S3 para subir archivos)
+cp .env.example .env      # completar MONGODB_URI, JWT_SECRET y ADMIN_CORREO (Cloudinary para subir archivos)
 npm run dev               # http://localhost:4000/api
 ```
 
@@ -75,7 +75,7 @@ Generar un `JWT_SECRET` seguro:
 node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 ```
 
-Scripts: `dev` (desarrollo) · `build` (compila a `dist/`) · `start` (corre lo compilado) · `typecheck` · `seed:portafolio` (carga `seed/portafolio.json` en la base).
+Scripts: `dev` (desarrollo) · `build` (compila a `dist/`) · `start` (corre lo compilado) · `typecheck` · `seed:portafolio` (carga `seed/portafolio.json` en la base) · `seed:blog` (carga `seed/blog.json`) · `migrar:contacto` (pasa `correoContacto` y `redes` del perfil al bloque `contacto`, una sola vez por base; acepta `-- --simular`) · `migrar:proyectos` (saca `enlaces` y `portada` de los proyectos: `repositorios` sube al proyecto y la portada pasa a ser la primera imagen de `galeria`; guarda un respaldo en `seed/respaldos/` y acepta `-- --simular`).
 
 ### Cargar el contenido
 
@@ -87,6 +87,14 @@ npm run seed:portafolio                # carga: crea lo que falta y actualiza lo
 Se puede correr varias veces sin duplicar, nunca borra nada y no toca `users` ni `logs`. **El JSON manda**: si lo corrés después de editar desde el panel, pisa esos cambios (incluidas las URLs de las imágenes).
 
 `seed/` guarda mis datos personales y no se sube al repositorio. Sin `seed/portafolio.json` el comando termina con error.
+
+El blog se carga aparte, para no pisar el resto del portafolio. `seed/blog.json` tiene 15 entradas de demostración (fotos de Unsplash) para diseñar la vista:
+
+```bash
+npm run seed:blog -- --simular   # muestra qué haría, sin escribir nada
+npm run seed:blog                # crea o actualiza por slug, con la fecha de publicación del JSON
+npm run seed:blog -- --borrar    # borra solo las entradas cuyo slug está en el JSON
+```
 
 ## Servicios
 
@@ -101,12 +109,16 @@ Se puede correr varias veces sin duplicar, nunca borra nada y no toca `users` ni
 | Proyectos (con estados, orden y vista pública) | `src/modules/proyectos` | `/api/proyectos` | [docs/PROYECTOS.md](./docs/PROYECTOS.md) |
 | Experiencia (trabajos, con opción de ocultar) | `src/modules/experiencia` | `/api/experiencia` | [docs/EXPERIENCIA.md](./docs/EXPERIENCIA.md) |
 | Estudios (formación, con opción de ocultar) | `src/modules/estudios` | `/api/estudios` | [docs/ESTUDIOS.md](./docs/ESTUDIOS.md) |
-| Archivos (subida firmada a Cloudinary y a S3, y biblioteca) | `src/modules/archivos` | `/api/archivos` | [docs/ARCHIVOS.md](./docs/ARCHIVOS.md) |
+| Archivos (subida firmada a Cloudinary y biblioteca) | `src/modules/archivos` | `/api/archivos` | [docs/ARCHIVOS.md](./docs/ARCHIVOS.md) |
 | Blog (publicaciones con fotos y archivos adjuntos) | `src/modules/blog` | `/api/blog` | [docs/BLOG.md](./docs/BLOG.md) |
 
 > Cada servicio nuevo se agrega a esta tabla junto con su documento `docs/<SERVICIO>.md`.
 > Guía general del portafolio para el front (qué consume cada mini-portafolio y qué usa el panel): [docs/PORTAFOLIO.md](./docs/PORTAFOLIO.md).
 > Implementación mínima de la lectura pública en React, todo como texto y sin estilos: [docs/IMPLEMENTACION_ME.md](./docs/IMPLEMENTACION_ME.md).
+> Cómo hace el front para mostrar a todos los visitantes el diseño elegido en el panel (`perfil.vista`), y cómo cada portafolio tiene su propio tema sin compartirlo: [docs/IMPLEMENTACION_VISTA.md](./docs/IMPLEMENTACION_VISTA.md).
+> Qué cambiar en el front por los proyectos más simples (`repositorios` directo, la portada es `galeria[0]`, sin `enlaces`): [docs/IMPLEMENTACION_PROYECTOS.md](./docs/IMPLEMENTACION_PROYECTOS.md).
+> Botón «Eliminar foto» en el formulario de proyectos (la saca del proyecto y la borra de Cloudinary): [docs/IMPLEMENTACION_ELIMINAR_FOTO.md](./docs/IMPLEMENTACION_ELIMINAR_FOTO.md).
+> Subir archivos como los espera el servicio (solo imágenes y PDF a Cloudinary, sin S3 ni APK): [docs/IMPLEMENTACION_SUBIR_ARCHIVOS.md](./docs/IMPLEMENTACION_SUBIR_ARCHIVOS.md).
 > Opciones de preferencias (fuentes, tipos de card, grupos nuevos): se editan **solo** en `src/modules/users/preferences.options.ts`.
 
 ## Endpoints (resumen)
@@ -136,6 +148,7 @@ Base: `http://localhost:4000/api`
 | PUT | `/proyectos/orden` | Admin | Proyectos | Reordena todos los proyectos (drag & drop) |
 | PATCH | `/proyectos/:id` | Admin | Proyectos | Actualiza un proyecto |
 | DELETE | `/proyectos/:id` | Admin | Proyectos | Borra un proyecto |
+| DELETE | `/proyectos/:id/galeria` | Admin | Proyectos | Elimina una foto de la galería y la borra de Cloudinary (body `{ url }`) |
 | GET | `/experiencia` | no | Experiencia | Trabajos publicados, del más reciente al más viejo |
 | GET | `/experiencia/admin` | Admin | Experiencia | Todos los trabajos (`?publicado=`) |
 | POST | `/experiencia` | Admin | Experiencia | Crea un trabajo |
@@ -146,10 +159,10 @@ Base: `http://localhost:4000/api`
 | POST | `/estudios` | Admin | Estudios | Crea un estudio |
 | PATCH | `/estudios/:id` | Admin | Estudios | Actualiza un estudio |
 | DELETE | `/estudios/:id` | Admin | Estudios | Borra un estudio |
-| POST | `/archivos/firma` | Admin | Archivos | Firma una subida directa a Cloudinary o, si es un APK, a S3 |
+| POST | `/archivos/firma` | Admin | Archivos | Firma una subida directa a Cloudinary (imágenes y PDF) |
 | POST | `/archivos` | Admin | Archivos | Registra en la biblioteca un archivo ya subido |
 | GET | `/archivos` | Admin | Archivos | Biblioteca de archivos (`?tipo=`, paginado) |
-| DELETE | `/archivos/:id` | Admin | Archivos | Borra el archivo de Cloudinary o de S3, y de la biblioteca |
+| DELETE | `/archivos/:id` | Admin | Archivos | Borra el archivo de Cloudinary y de la biblioteca |
 | GET | `/blog` | no | Blog | Entradas publicadas, de la más nueva a la más vieja (paginado) |
 | GET | `/blog/:slug` | no | Blog | Una entrada publicada, con su contenido |
 | GET | `/blog/admin` | Admin | Blog | Todas las entradas, cualquier estado (`?estado=`) |
@@ -185,8 +198,8 @@ curl -X PUT http://localhost:4000/api/users/me/preferences \
     ├── modules/          un módulo por servicio (model, schema, service, controller, routes)
     │                     users/admin.middleware.ts: soloAdmin (edición del portafolio)
     ├── routes/index.ts   registro de módulos
-    ├── scripts/          seed-portafolio.ts (carga el contenido en la base)
-    ├── utils/            AppError, jwt, s3, validaciones (fechas, URLs, ids y paginación compartidas)
+    ├── scripts/          seed-portafolio.ts y seed-blog.ts (cargan el contenido en la base), migrar-contacto.ts
+    ├── utils/            AppError, jwt, validaciones (fechas, URLs, ids y paginación compartidas)
     ├── app.ts            configuración de Express
     └── server.ts         arranque
 ```
@@ -204,14 +217,10 @@ curl -X PUT http://localhost:4000/api/users/me/preferences \
 | `ALLOW_REGISTRATION` | `true`/`false`: abrir o cerrar el registro | `true` |
 | `LOG_RETENTION_DAYS` | Días que se guardan los logs de auditoría antes de borrarse solos | `90` |
 | `ADMIN_CORREO` | Correo del único usuario que puede editar el portafolio | obligatoria |
-| `CLOUDINARY_CLOUD_NAME` | Cloud name de Cloudinary (subida de imágenes y PDF) | vacía → firmar, registrar y borrar esos archivos responden `503` |
+| `CLOUDINARY_CLOUD_NAME` | Cloud name de Cloudinary (subida de imágenes y PDF) | vacía → firmar, registrar y borrar archivos responden `503` |
 | `CLOUDINARY_API_KEY` | API key de Cloudinary | vacía → `503` |
 | `CLOUDINARY_API_SECRET` | API secret de Cloudinary (nunca sale del servidor) | vacía → `503` |
 | `CLOUDINARY_CARPETA` | Carpeta base en Cloudinary | `portafolio` |
-| `AWS_S3_BUCKET` | Bucket de S3 (subida de APK, ver [docs/ARCHIVOS.md](./docs/ARCHIVOS.md)) | vacía → subir o borrar un APK responde `503` |
-| `AWS_S3_REGION` | Región del bucket (ej. `sa-east-1`) | vacía → `503` |
-| `AWS_ACCESS_KEY_ID` | Access key del usuario de IAM | vacía → `503` |
-| `AWS_SECRET_ACCESS_KEY` | Secret de esa access key (nunca sale del servidor) | vacía → `503` |
 
 ## Convenciones
 
@@ -227,7 +236,7 @@ curl -X PUT http://localhost:4000/api/users/me/preferences \
 - `ALLOW_REGISTRATION=false` cierra el registro (útil para un panel privado)
 - Edición del portafolio solo para `ADMIN_CORREO` (`soloAdmin`): aunque alguien se registre, recibe `403`
 - Vista pública filtrada: solo proyectos y entradas del blog en estado `publicado`, experiencia y estudios con `publicado: true`, y sin imágenes ni links pendientes (URL en `null`)
-- Archivos: subida firmada a Cloudinary y a S3 (los secretos nunca salen del servidor), solo JPG, PNG, WebP, PDF y APK (nunca SVG ni HTML)
+- Archivos: subida firmada a Cloudinary (el API secret nunca sale del servidor), solo JPG, PNG, WebP y PDF (nunca SVG ni HTML)
 - Auditoría: cada petición queda registrada (nunca contraseñas; del body solo los valores que cada ruta declara, ver [docs/LOGS.md](./docs/LOGS.md)) y se borra sola a los `LOG_RETENTION_DAYS` días
 
 ## Producción

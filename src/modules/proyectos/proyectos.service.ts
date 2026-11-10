@@ -1,4 +1,5 @@
 import { Proyecto } from "./proyectos.model.js";
+import { archivosService } from "../archivos/archivos.service.js";
 import { AppError } from "../../utils/AppError.js";
 import { metaPaginacion, SLUG_RESERVADO, slugDesde } from "../../utils/validaciones.js";
 import {
@@ -12,17 +13,11 @@ const NO_ENCONTRADO = "Proyecto no encontrado";
 
 type ProyectoGuardado = InstanceType<typeof Proyecto>;
 
-/** Lo que ve el público: sin imágenes, documentos ni links que todavía no tienen URL */
+/** Lo que ve el público: sin imágenes ni documentos que todavía no tienen URL (la portada es la primera que queda) */
 function vistaPublica(proyecto: ProyectoGuardado) {
   const p = proyecto.toJSON();
   return {
     ...p,
-    enlaces: {
-      ...p.enlaces,
-      tiendas: (p.enlaces?.tiendas ?? []).filter((t) => t.url),
-      apkDemo: p.enlaces?.apkDemo?.url ? p.enlaces.apkDemo : null,
-    },
-    portada: p.portada?.url ? p.portada : null,
     galeria: p.galeria.filter((imagen) => imagen.url),
     documentos: p.documentos.filter((documento) => documento.url),
   };
@@ -120,5 +115,24 @@ export const proyectosService = {
   async eliminar(id: string) {
     const proyecto = await Proyecto.findByIdAndDelete(id);
     if (!proyecto) throw AppError.notFound(NO_ENCONTRADO);
+  },
+
+  /**
+   * Saca una foto de la galería y borra el archivo de Cloudinary, salvo que otro recurso use la misma URL.
+   * Primero Cloudinary y después la galería: si Cloudinary falla, la foto sigue en el proyecto y se puede reintentar
+   */
+  async eliminarImagen(id: string, url: string) {
+    const proyecto = await Proyecto.findById(id);
+    if (!proyecto) throw AppError.notFound(NO_ENCONTRADO);
+    if (!proyecto.galeria.some((imagen) => imagen.url === url)) {
+      throw AppError.notFound("Esa imagen no está en la galería del proyecto");
+    }
+
+    const archivo = await archivosService.liberar(url, { proyecto: id });
+
+    // Si la misma URL estaba repetida en la galería, se van todas (el archivo ya no existe)
+    const actualizado = await Proyecto.findByIdAndUpdate(id, { $pull: { galeria: { url } } }, { returnDocument: "after" });
+    if (!actualizado) throw AppError.notFound(NO_ENCONTRADO);
+    return { proyecto: actualizado.toJSON(), archivo };
   },
 };

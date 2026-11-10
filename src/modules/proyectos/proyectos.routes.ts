@@ -7,13 +7,19 @@ import {
   actualizar,
   crear,
   eliminar,
+  eliminarImagen,
   listarAdmin,
   listarPublicos,
   obtenerAdmin,
   obtenerPublico,
   reordenar,
 } from "./proyectos.controller.js";
-import { actualizarProyectoSchema, crearProyectoSchema, reordenarSchema } from "./proyectos.schema.js";
+import {
+  actualizarProyectoSchema,
+  crearProyectoSchema,
+  eliminarImagenSchema,
+  reordenarSchema,
+} from "./proyectos.schema.js";
 
 const router = Router();
 
@@ -47,5 +53,14 @@ router.patch(
   actualizar,
 );
 router.delete("/:id", auditar("proyectos.eliminar"), authenticate, soloAdmin, eliminar);
+// Saca una foto de la galería y la borra de Cloudinary (en el log queda qué URL se borró)
+router.delete(
+  "/:id/galeria",
+  auditar("proyectos.eliminar_imagen", { guardar: ["url"] }),
+  authenticate,
+  soloAdmin,
+  validateBody(eliminarImagenSchema),
+  eliminarImagen,
+);
 
 export default router;
