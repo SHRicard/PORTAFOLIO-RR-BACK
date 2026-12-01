@@ -63,6 +63,15 @@ Cloudinary se usa sin SDK: el backend firma las subidas con `node:crypto` y el p
 
 Requisitos: Node.js 20 o superior y una base MongoDB, local o en Atlas.
 
+La forma rápida es `run.sh`: instala las dependencias si faltan, crea `.env` desde `.env.example` (con un `JWT_SECRET` propio) si no existe, avisa si el MongoDB local no está corriendo y levanta la API.
+
+```bash
+./run.sh          # desarrollo, con recarga (npm run dev)
+./run.sh start    # compila a dist/ y corre lo compilado (npm run build && npm start)
+```
+
+A mano:
+
 ```bash
 npm install
 cp .env.example .env      # completar MONGODB_URI, JWT_SECRET y ADMIN_CORREO (Cloudinary para subir archivos)
@@ -192,6 +201,7 @@ curl -X PUT http://localhost:4000/api/users/me/preferences \
 ├── .claude/skills/       new-service, security-review y docs-sync (local, no se sube)
 ├── docs/                 un .md por servicio + _TEMPLATE.md (local, no se sube)
 ├── seed/                 contenido inicial del portafolio (local, no se sube)
+├── run.sh                levanta la API (./run.sh o ./run.sh start)
 └── src/
     ├── config/           env.ts (variables validadas) y database.ts
     ├── middlewares/      auth, validate, errorHandler, logConsola
