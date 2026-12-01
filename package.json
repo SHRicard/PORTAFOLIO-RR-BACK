@@ -1,7 +1,7 @@
 {
-  "name": "backend-template",
+  "name": "portafolio-rr-back",
   "version": "1.0.0",
-  "description": "Template base de backend: Node + TypeScript + Express + MongoDB",
+  "description": "Backend del portafolio RR: Node + TypeScript + Express + MongoDB",
   "main": "dist/server.js",
   "scripts": {
     "dev": "tsx watch src/server.ts",
