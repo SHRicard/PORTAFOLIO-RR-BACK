@@ -7,6 +7,7 @@ import estudiosRoutes from "../modules/estudios/estudios.routes.js";
 import archivosRoutes from "../modules/archivos/archivos.routes.js";
 import blogRoutes from "../modules/blog/blog.routes.js";
 import { registrarActividad } from "../modules/logs/log.middleware.js";
+import logRoutes from "../modules/logs/log.routes.js";
 
 /**
  * REGISTRO DE MÓDULOS
@@ -38,5 +39,6 @@ router.use("/experiencia", experienciaRoutes);
 router.use("/estudios", estudiosRoutes);
 router.use("/archivos", archivosRoutes);
 router.use("/blog", blogRoutes);
+router.use("/logs", logRoutes);
 
 export default router;
