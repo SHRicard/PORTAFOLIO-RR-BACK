@@ -8,12 +8,19 @@ import {
   getMyPreferences,
   getPreferenceOptions,
   login,
+  loginGoogle,
   register,
   resetMyPreferences,
   updateMe,
   updateMyPreferences,
 } from "./user.controller.js";
-import { loginSchema, registerSchema, updatePreferencesSchema, updateProfileSchema } from "./user.schema.js";
+import {
+  googleLoginSchema,
+  loginSchema,
+  registerSchema,
+  updatePreferencesSchema,
+  updateProfileSchema,
+} from "./user.schema.js";
 
 const router = Router();
 
@@ -42,6 +49,14 @@ router.post(
   authLimiter,
   validateBody(loginSchema),
   login,
+);
+// Login del panel (celular) con Google. El idToken no se guarda en los logs
+router.post(
+  "/google",
+  auditar("usuario.login_google"),
+  authLimiter,
+  validateBody(googleLoginSchema),
+  loginGoogle,
 );
 
 // Privadas (requieren token)
