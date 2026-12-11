@@ -1,4 +1,3 @@
-import { env } from "../config/env.js";
 import { connectDatabase, disconnectDatabase } from "../config/database.js";
 import { CLAVE_PERFIL, Perfil } from "../modules/perfil/perfil.model.js";
 
@@ -22,16 +21,9 @@ import { CLAVE_PERFIL, Perfil } from "../modules/perfil/perfil.model.js";
 
 const SIMULAR = process.argv.includes("--simular");
 
-/** Host y base de la conexión, sin usuario ni contraseña */
-const destino = () =>
-  env.MONGODB_URI.replace(/^mongodb(\+srv)?:\/\//, "")
-    .replace(/^.*@/, "")
-    .split("?")[0];
-
 const CAMPOS_VIEJOS = ["correoContacto", "redes"] as const;
 
 async function main() {
-  console.log(`Base: ${destino()}`);
   console.log(SIMULAR ? "Modo simulación: no se escribe nada" : "Migrando...");
 
   await connectDatabase();
