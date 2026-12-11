@@ -1,7 +1,6 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { z } from "zod";
-import { env } from "../config/env.js";
 import { connectDatabase, disconnectDatabase } from "../config/database.js";
 import { Entrada } from "../modules/blog/blog.model.js";
 import { crearEntradaSchema } from "../modules/blog/blog.schema.js";
@@ -105,16 +104,9 @@ function leerSeed() {
   }
 }
 
-/** Host y base de la conexión, sin usuario ni contraseña */
-const destino = () =>
-  env.MONGODB_URI.replace(/^mongodb(\+srv)?:\/\//, "")
-    .replace(/^.*@/, "")
-    .split("?")[0];
-
 async function main() {
   const items: unknown[] = leerSeed().entradas ?? [];
 
-  console.log(`Base: ${destino()}`);
   if (SIMULAR) console.log("Modo simulación: no se escribe nada");
   else console.log(BORRAR ? "Borrando entradas..." : "Cargando entradas...");
 

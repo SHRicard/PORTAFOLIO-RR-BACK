@@ -1,5 +1,5 @@
 import { env } from "./config/env.js";
-import { connectDatabase, disconnectDatabase } from "./config/database.js";
+import { connectDatabase, disconnectDatabase, MongoSinRespuestaError } from "./config/database.js";
 import { createApp } from "./app.js";
 
 async function main() {
@@ -33,6 +33,8 @@ async function main() {
 }
 
 main().catch((err) => {
-  console.error("❌ No se pudo iniciar el servidor:", err);
+  // Este error ya trae qué revisar: el volcado completo de Mongoose solo taparía el mensaje
+  if (err instanceof MongoSinRespuestaError) console.error(`❌ ${err.message}`);
+  else console.error("❌ No se pudo iniciar el servidor:", err);
   process.exit(1);
 });
