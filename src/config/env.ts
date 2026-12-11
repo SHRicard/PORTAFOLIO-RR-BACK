@@ -29,6 +29,9 @@ const envSchema = z.object({
     .trim()
     .toLowerCase()
     .email("ADMIN_CORREO tiene que ser un correo válido"),
+  // ID de cliente OAuth "Web" de Google: el login con Google valida que el token sea para esta app.
+  // Si falta, POST /api/users/google responde 503
+  GOOGLE_WEB_CLIENT_ID: z.string().trim().optional(),
   // Cloudinary (subida de imágenes y PDF). Si faltan, el servicio de archivos responde 503
   CLOUDINARY_CLOUD_NAME: z.string().trim().optional(),
   CLOUDINARY_API_KEY: z.string().trim().optional(),

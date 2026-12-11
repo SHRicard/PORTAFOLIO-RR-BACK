@@ -33,6 +33,11 @@ export const loginSchema = z.object({
   password: z.string().min(1, "La contraseña es obligatoria"),
 });
 
+/** Login con Google: el idToken que devuelve Google Sign-In en el celular */
+export const googleLoginSchema = z.object({
+  idToken: z.string().min(1, "El token de Google es obligatorio"),
+});
+
 /** Para actualizar el perfil: todos los campos son opcionales, pero al menos uno */
 export const updateProfileSchema = z
   .object({
@@ -72,5 +77,6 @@ export const updatePreferencesSchema = objetoEstricto(
 
 export type RegisterInput = z.infer<typeof registerSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;
+export type GoogleLoginInput = z.infer<typeof googleLoginSchema>;
 export type UpdateProfileInput = z.infer<typeof updateProfileSchema>;
 export type UpdatePreferencesInput = PreferenciasParciales;

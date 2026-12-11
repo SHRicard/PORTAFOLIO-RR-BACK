@@ -1,7 +1,6 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import type { ZodType } from "zod";
-import { env } from "../config/env.js";
 import { connectDatabase, disconnectDatabase } from "../config/database.js";
 import { CLAVE_PERFIL, Perfil } from "../modules/perfil/perfil.model.js";
 import { guardarPerfilSchema } from "../modules/perfil/perfil.schema.js";
@@ -102,16 +101,9 @@ function leerSeed() {
   }
 }
 
-/** Host y base de la conexión, sin usuario ni contraseña */
-const destino = () =>
-  env.MONGODB_URI.replace(/^mongodb(\+srv)?:\/\//, "")
-    .replace(/^.*@/, "")
-    .split("?")[0];
-
 async function main() {
   const seed = leerSeed();
 
-  console.log(`Base: ${destino()}`);
   console.log(SIMULAR ? "Modo simulación: no se escribe nada" : "Cargando datos...");
 
   await connectDatabase();

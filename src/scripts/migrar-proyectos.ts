@@ -1,6 +1,5 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { env } from "../config/env.js";
 import { connectDatabase, disconnectDatabase } from "../config/database.js";
 import { Proyecto } from "../modules/proyectos/proyectos.model.js";
 
@@ -22,12 +21,6 @@ import { Proyecto } from "../modules/proyectos/proyectos.model.js";
 
 const SIMULAR = process.argv.includes("--simular");
 const CAMPOS_VIEJOS = ["enlaces", "portada"] as const;
-
-/** Host y base de la conexión, sin usuario ni contraseña */
-const destino = () =>
-  env.MONGODB_URI.replace(/^mongodb(\+srv)?:\/\//, "")
-    .replace(/^.*@/, "")
-    .split("?")[0];
 
 interface ProyectoViejo {
   titulo?: string;
@@ -53,7 +46,6 @@ function loQueSeBorra({ enlaces = {} }: ProyectoViejo) {
 }
 
 async function main() {
-  console.log(`Base: ${destino()}`);
   console.log(SIMULAR ? "Modo simulación: no se escribe nada" : "Migrando...");
 
   await connectDatabase();

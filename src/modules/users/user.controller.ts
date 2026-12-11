@@ -14,6 +14,11 @@ export const login: RequestHandler = async (req, res) => {
   res.json({ ok: true, data });
 };
 
+export const loginGoogle: RequestHandler = async (req, res) => {
+  const data = await userService.loginWithGoogle(req.body);
+  res.json({ ok: true, data });
+};
+
 export const getMe: RequestHandler = async (req, res) => {
   const user = await userService.getById(req.userId!);
   res.json({ ok: true, data: { user } });
